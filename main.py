@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import math
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -16,6 +17,7 @@ client = OpenAI(api_key=os.getenv("API_KEY"))
 VS_ID = os.getenv("VECTOR_STORE_ID")
 if not VS_ID:
     VS_ID = client.vector_stores.create(name="optibot-docs").id
+    print("VECTOR_STORE_ID =", VS_ID)
     with open(".env", "a", encoding="utf-8") as f:
         f.write(f"\nVECTOR_STORE_ID={VS_ID}\n")
 
@@ -59,6 +61,11 @@ for article_id, path in paths.items():
     except Exception as e:
         print("LỖI:", path, e)
         count["failed"] += 1
-
+chunks = 0
+for path in paths.values():
+    with open(path, encoding="utf-8") as f:
+        tokens = len(f.read()) / 4
+    chunks += 1 + max(0, math.ceil((tokens - 800) / 400))
+print(f"files: {len(paths)}, chunks (estimate): {chunks}")
 print(count)
 sys.exit(1 if count["failed"] else 0)
