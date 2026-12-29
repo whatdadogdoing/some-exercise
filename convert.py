@@ -17,6 +17,7 @@ def to_markdown(article):
 def save_articles(articles):
     os.makedirs("articles", exist_ok=True)
     used = set()
+    paths = {}     
     for article in articles:
         slug = slugify(article["title"])
         if not slug or slug in used:
@@ -26,7 +27,8 @@ def save_articles(articles):
         path = f"articles/{slug}.md"
         with open(path, "w", encoding="utf-8") as f:
             f.write(to_markdown(article))
-        print("Đã ghi", path)
+        paths[article["id"]] = path         
+    return paths                             
 
 if __name__ == "__main__":
-    save_articles(scrape_articles()[:5])
+    save_articles(scrape_articles() )

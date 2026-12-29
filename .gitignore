@@ -1,4 +1,4 @@
 .venv/
 .env
-.article/
-__pycache/
+articles/
+__pycache__/
