@@ -1,0 +1,6 @@
+.venv
+.env
+.git
+articles
+state.json
+__pycache__
