@@ -8,6 +8,8 @@ from openai import OpenAI
 from scrape import scrape_articles
 from convert import save_articles
 from delta import content_hash, classify
+from contextlib import suppress
+from openai import NotFoundError, OpenAI
 
 LIMIT = None  
 
@@ -53,8 +55,10 @@ for article_id, path in paths.items():
             save_state()
 
             if old:
-                client.vector_stores.files.delete(old["file_id"], vector_store_id=VS_ID)
-                client.files.delete(old["file_id"])
+                with suppress(NotFoundError):
+                    client.vector_stores.files.delete(old["file_id"], vector_store_id=VS_ID)
+                with suppress(NotFoundError):
+                    client.files.delete(old["file_id"])
 
         count[status] += 1
         print(status, path)
