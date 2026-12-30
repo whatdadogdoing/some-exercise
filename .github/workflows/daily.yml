@@ -1,31 +1,41 @@
 name: daily-sync
-
-on:
-  schedule:
-    - cron: "0 1 * * *"
-  workflow_dispatch:
-
 permissions:
   contents: write
+on:
+  workflow_dispatch:
+  schedule: 
+   
+    - cron: "0 1 * * *"
 
 jobs:
   sync:
+    env:
+      API_KEY: ${{ secrets.API_KEY }}
+      VECTOR_STORE_ID: ${{ secrets.VECTOR_STORE_ID }}
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v6
+      - name: get code
+        uses: actions/checkout@v6
+
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: python main.py
-        env:
-          API_KEY: ${{ secrets.API_KEY }}
-          VECTOR_STORE_ID: ${{ secrets.VECTOR_STORE_ID }}
-      - name: Commit state
-        if: always()
+      - name: deps
         run: |
-          [ -f state.json ] || exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state.json
-          git diff --cached --quiet || (git commit -m "Update state.json" && git push)
+          pip install -r requirements.txt
+      - name: run
+        run: python main.py
+
+      - if: always()
+        name: save state
+        run: |
+          if [ -f state.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Update state.json"
+              git push
+            fi
+          fi
